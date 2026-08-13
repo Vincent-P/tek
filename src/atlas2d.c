@@ -141,7 +141,19 @@ uint32_t atlas2d_find_tile(struct Atlas2D *atlas, uint32_t parent_level, uint32_
 		// valid tile found
 		if (level == child_tile.level) {
 			atlas->tiles[parent_tile_index].min_level = (uint8_t)level;
-			atlas->tiles[child_tile_index].min_level = (uint8_t)atlas->levels_count;
+			atlas->tiles[child_tile_index].min_level = (uint8_t)(level + 1);
+
+			// Propagate min_level up to all ancestors
+			uint32_t current_level = parent_level;
+			uint32_t current_itile = parent_itile;
+			while (current_level > 0) {
+				uint32_t parent_idx = atlas2d_quadtree_index(current_level, current_itile);
+				if (atlas->tiles[parent_idx].min_level <= level) {
+					atlas->tiles[parent_idx].min_level = (uint8_t)level;
+				}
+				current_level--;
+				current_itile = current_itile / 4;
+			}
 			return child_tile_index;
 		}
 
