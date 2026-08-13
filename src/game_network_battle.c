@@ -150,6 +150,8 @@ void network_battle_steam_callback(struct Game *game, struct GameUpdateContext c
 	(void)callback_datasize;
 	struct NetworkBattle *data = &game->network_battle;
 
+	ggpo_steam_callback(data->ggpo_session, callback_type, callback_data, callback_datasize);
+
 	if (callback_type == k_iSteamUtilsSteamAPICallCompletedCallback) {
 		SteamAPICallCompleted_t* pCallCompleted = (SteamAPICallCompleted_t*)callback_data;
 

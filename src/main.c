@@ -1,5 +1,8 @@
 #define _CRT_SECURE_NO_WARNINGS
 #define SDL_MAIN_USE_CALLBACKS
+#define MODE_PRODUCTION
+#define ADJUST_IMPLEMENTATION
+
 #include <SDL3/SDL_main.h>
 #include <SDL3/SDL_timer.h>
 #include <stdio.h>
@@ -7,7 +10,6 @@
 #include <math.h>
 #include <dcimgui.h>
 #include <tracy/tracy/TracyC.h>
-#define ADJUST_IMPLEMENTATION
 #include <adjust.h>
 
 #include "core.h"
