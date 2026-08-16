@@ -4,6 +4,12 @@ imgui.lib
 *.ilk
 *.pdb
 *.rdi
+*.dll
+*.obj
+*.exp
+*.lib
+*.o
+*.fbx
 cooking
 .asset_cooker
 .vs
