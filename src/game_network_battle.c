@@ -556,7 +556,7 @@ void network_battle_render(struct Game *game)
 					}
 					ui_pop_parent(h);
 
-					UiWidgetId padding = ui_widget_make(h, 0, "padding");
+					padding = ui_widget_make(h, 0, "padding");
 					ui_widget_set_size_x(h, padding, UI_SIZE_FLEX);
 					ui_widget_set_size_y(h, padding, UI_SIZE_PIXELS(10.0f));
 
