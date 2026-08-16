@@ -262,7 +262,7 @@ static int _sync_FindSavedFrameIndex(Sync* sync, int frame)
       }
    }
    if (i == count) {
-      ASSERT(false);
+      UNREACHABLE;
    }
    return i;
 }

@@ -8,7 +8,7 @@ void game_first_init(struct Game *game)
 	SteamErrMsg errMsg = { 0 };
 	if (SteamAPI_InitFlat(&errMsg) != k_ESteamAPIInitResult_OK) {
 		fprintf(stderr, "Failed to init Steam: %s.\n", errMsg);
-		ASSERT(false);
+		UNREACHABLE;
 		return;
 	}
 	// Enable relay for P2P

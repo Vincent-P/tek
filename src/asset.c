@@ -32,7 +32,7 @@ MaterialAsset const *asset_library_get_material(struct AssetLibrary *assets, Ass
 			return assets->materials + i;
 		}
 	}
-	ASSERT(false);
+	UNREACHABLE;
 	return NULL;
 }
 
@@ -43,7 +43,7 @@ ComputeProgramAsset const *asset_library_get_compute_program(struct AssetLibrary
 			return assets->compute_programs + i;
 		}
 	}
-	ASSERT(false);
+	UNREACHABLE;
 	return NULL;
 }
 
@@ -54,7 +54,7 @@ SkeletalMeshAsset const *asset_library_get_skeletal_mesh(struct AssetLibrary *as
 			return assets->skeletal_meshes + i;
 		}
 	}
-	ASSERT(false);
+	UNREACHABLE;
 	return NULL;
 }
 
@@ -65,7 +65,7 @@ AnimSkeleton const *asset_library_get_anim_skeleton(struct AssetLibrary *assets,
 			return assets->anim_skeletons + i;
 		}
 	}
-	ASSERT(false);
+	UNREACHABLE;
 	return NULL;
 }
 
@@ -76,7 +76,7 @@ Animation const *asset_library_get_animation(struct AssetLibrary *assets, AssetI
 			return assets->animations + i;
 		}
 	}
-	ASSERT(false);
+	UNREACHABLE;
 	return NULL;
 }
 

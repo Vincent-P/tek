@@ -211,7 +211,7 @@ synctest_BeginLog(SyncTestBackend *synctest, int saving)
 #if defined(_WINDOWS)
    CreateDirectoryA("synclogs", NULL);
 #else
-   ASSERT(false);
+   UNREACHABLE;
 #endif
    snprintf(filename, ARRAY_SIZE(filename), "synclogs\\%s-%04d-%s.log",
            saving ? "state" : "log",

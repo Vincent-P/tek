@@ -1035,12 +1035,12 @@ static void set_image_layout(VkCommandBuffer cmd, VkImage image, VkImageLayout o
 		break;
 
         case VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL:
-		ASSERT(false); // deprecated
+		UNREACHABLE; // deprecated
 		image_barrier.dstAccessMask = VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT;
 		break;
 
         case VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL:
-		ASSERT(false); // deprecated
+		UNREACHABLE; // deprecated
 		image_barrier.dstAccessMask = VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT;
 		break;
 

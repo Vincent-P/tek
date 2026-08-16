@@ -306,7 +306,7 @@ p2p_DoPoll(Peer2PeerBackend *p2p, int timeout)
 			}
 			// XXX: this is obviously a farce...
 			if (timeout) {
-				// ASSERT(false);
+				// UNREACHABLE;
 				// Sleep(1);
 			}
 		}

@@ -1,6 +1,7 @@
 #pragma once
 
 #define ASSERT(x) if ((x) == false) __debugbreak();
+#define UNREACHABLE __debugbreak();
 
 
 // Maths

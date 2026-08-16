@@ -182,7 +182,7 @@ void network_battle_steam_callback(struct Game *game, struct GameUpdateContext c
 						data->state = NETWORK_BATTLE_STATE_WAITING_FOR_LOBBY_PLAYERS;
 					} else {
 
-					        ASSERT(false);
+					        UNREACHABLE;
 						data->lobby_create_call = 0;
 					}
 				}
@@ -398,7 +398,7 @@ bool network_battle_update(struct Game *game, struct GameUpdateContext const *ct
 						// network_battle_init(game);
 
 						// TODO: go back to main menu
-						ASSERT(false);
+						UNREACHABLE;
 						break;
 					}
 				}

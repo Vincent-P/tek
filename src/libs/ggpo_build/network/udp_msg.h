@@ -44,16 +44,16 @@ struct UdpMsg
          uint16      remote_magic;
          uint8       remote_endpoint;
       } sync_request;
-      
+
       struct {
          uint32      random_reply;    /* OK, here's your random data back */
       } sync_reply;
-      
+
       struct {
          int8        frame_advantage; /* what's the other guy's frame advantage? */
          uint32      ping;
       } quality_report;
-      
+
       struct {
          uint32      pong;
       } quality_reply;
@@ -97,7 +97,7 @@ inline int udp_msg_PayloadSize(UdpMsg* msg)
         size += (msg->u.input.num_bits + 7) / 8;
         return size;
     }
-    ASSERT(false);
+    UNREACHABLE;
     return 0;
 }
 
@@ -108,4 +108,4 @@ inline int udp_msg_PacketSize(UdpMsg* msg)
 
 #pragma pack(pop)
 
-#endif   
+#endif
