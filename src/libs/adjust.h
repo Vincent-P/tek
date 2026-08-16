@@ -765,14 +765,14 @@ void *_adjust_register_and_get(const _ADJUST_TYPE type, void *val,
     for (file_index = 0; file_index < num_files; ++file_index)
     {
         // find file
-        _ADJUST_FILE af = _a_files[file_index];
-        if (strcmp(af.file_name, full_file_name) != 0)
+        _ADJUST_FILE *af = _a_files + file_index;
+        if (strcmp(af->file_name, full_file_name) != 0)
         {
             continue;
         }
 
         // find data if available
-        adjustables = af.adjustables;
+        adjustables = af->adjustables;
         const size_t length = _da_length(adjustables);
         for (i = 0; i < length; ++i)
         {
@@ -788,6 +788,8 @@ void *_adjust_register_and_get(const _ADJUST_TYPE type, void *val,
 
         _ADJUST_ENTRY *ae = _da_priority_insert(
             (void **)&adjustables, line_number, _adjust_priority_compare);
+
+        af->adjustables = adjustables;
 
         ae->type = type;
         ae->line_number = line_number;
