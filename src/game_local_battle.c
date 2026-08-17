@@ -449,7 +449,7 @@ void local_battle_render(struct Game *game)
 		// header bar
 		ui_push_container(h, "header_bar", 0, UI_SIZE_PERCENT(1.0f), (UiSize){0});
 		{
-			UiWidgetId p1_bar = ui_push_container(h, "p1_bar", 0, UI_SIZE_FLEX, (UiSize){0});
+			UiWidgetId p1_bar = ui_push_container(h, "p1_bar", 0, UI_SIZE_FLEX_AUTO, (UiSize){0});
 			ui_widget_set_layout(h, p1_bar, UI_AXIS_Y, 4.0f);
 			{
 				UiWidgetId hp_bar = ui_push_container(h, "health_bar", 0, UI_SIZE_PERCENT(1.0f), UI_SIZE_PIXELS(50.0f));
@@ -471,14 +471,14 @@ void local_battle_render(struct Game *game)
 				}
 				ui_pop_parent(h);
 
-				ui_push_container(h, "info", 0, UI_SIZE_FLEX, (UiSize){0});
+				ui_push_container(h, "info", 0, UI_SIZE_FLEX_AUTO, (UiSize){0});
 				{
 					const char *name_str = "SuperBob";
 					uint32_t name_len = (uint32_t)strlen(name_str);
 					ui_label(h, "name", ui_string(name_str, name_len), name_len, 24.0f, 0xFF880000);
 
 					UiWidgetId padding = ui_widget_make(h, 0, "padding");
-					ui_widget_set_size_x(h, padding, UI_SIZE_FLEX);
+					ui_widget_set_size_x(h, padding, UI_SIZE_FLEX_AUTO);
 					ui_widget_set_size_y(h, padding, UI_SIZE_PIXELS(10.0f));
 
 					ui_push_parent(h, ui_widget_make(h, 0, "rounds"));
@@ -501,7 +501,7 @@ void local_battle_render(struct Game *game)
 			}
 			ui_pop_parent(h);
 
-			UiWidgetId p2_bar = ui_push_container(h, "p2_bar", 0, UI_SIZE_FLEX, (UiSize){0});
+			UiWidgetId p2_bar = ui_push_container(h, "p2_bar", 0, UI_SIZE_FLEX_AUTO, (UiSize){0});
 			ui_widget_set_layout(h, p2_bar, UI_AXIS_Y, 4.0f);
 			{
 				UiWidgetId hp_bar = ui_push_container(h, "health_bar", 0, UI_SIZE_PERCENT(1.0f), UI_SIZE_PIXELS(50.0f));
@@ -523,7 +523,7 @@ void local_battle_render(struct Game *game)
 				}
 				ui_pop_parent(h);
 
-				ui_push_container(h, "info", 0, UI_SIZE_FLEX, (UiSize){0});
+				ui_push_container(h, "info", 0, UI_SIZE_FLEX_AUTO, (UiSize){0});
 				{
 					ui_push_parent(h, ui_widget_make(h, 0, "rounds"));
 					for (int i = 1; i <= rounds_first_to; ++i) {
@@ -533,7 +533,7 @@ void local_battle_render(struct Game *game)
 					ui_pop_parent(h);
 
 					padding = ui_widget_make(h, 0, "padding");
-					ui_widget_set_size_x(h, padding, UI_SIZE_FLEX);
+					ui_widget_set_size_x(h, padding, UI_SIZE_FLEX_AUTO);
 					ui_widget_set_size_y(h, padding, UI_SIZE_PIXELS(10.0f));
 
 					const char *name_str = "Seb";
@@ -548,7 +548,7 @@ void local_battle_render(struct Game *game)
 
 
 		// input replay
-		ui_push_container(h, "hud", 0, UI_SIZE_PERCENT(1.0f), UI_SIZE_FLEX);
+		ui_push_container(h, "hud", 0, UI_SIZE_PERCENT(1.0f), UI_SIZE_FLEX_AUTO);
 		{
 			ui_push_column(h, "p1_input", 0);
 			_local_battle_render_player_input(h, battle_state, p1);

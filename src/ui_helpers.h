@@ -7,7 +7,8 @@ enum UiHelperConstants
 	UI_AXIS_Y = 1,
 };
 
-#define UI_SIZE_FLEX (UiSize){UI_SIZE_KIND_FLEX, 1.0f}
+#define UI_SIZE_FLEX_AUTO (UiSize){UI_SIZE_KIND_FLEX, 1.0f}
+#define UI_SIZE_FLEX(x) (UiSize){UI_SIZE_KIND_FLEX, x}
 #define UI_SIZE_PERCENT(x) (UiSize){UI_SIZE_KIND_PERCENT, x}
 #define UI_SIZE_PIXELS(x) (UiSize){UI_SIZE_KIND_PIXELS, x}
 
