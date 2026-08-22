@@ -1,4 +1,4 @@
-#include "game_battle.h"
+#include "battle_system.h"
 #include "inputs.h"
 #include "debugdraw.h"
 #include "renderer.h"

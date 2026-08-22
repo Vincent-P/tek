@@ -1,5 +1,5 @@
 #include "game_local_battle.h"
-#include "game_battle.h"
+#include "battle_system.h"
 #include "ui_helpers.h"
 
 void local_battle_new_match(struct Game *game)

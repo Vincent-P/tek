@@ -1,5 +1,5 @@
 #pragma once
-#include "game_battle.h"
+#include "battle_system.h"
 
 #define REPLAY_LENGTH_IN_FRAMES (60*60*60) // 1 hour
 

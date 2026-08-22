@@ -1,5 +1,5 @@
 #pragma once
-#include "game_battle.h"
+#include "battle_system.h"
 #include <ggponet.h>
 
 
