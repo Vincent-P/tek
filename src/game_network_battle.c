@@ -156,6 +156,9 @@ void network_battle_steam_callback(struct Game *game, struct GameUpdateContext c
 		SteamAPICallCompleted_t* pCallCompleted = (SteamAPICallCompleted_t*)callback_data;
 
 		if (data->state == NETWORK_BATTLE_STATE_WAITING_FOR_LOBBY_CREATION) {
+			if (data->lobby_create_call == 0) {
+				return;
+			}
 			// we are waiting for a lobby to be created
 			if (pCallCompleted->m_hAsyncCall == data->lobby_create_call) {
 				LobbyCreated_t lobby_created_result = {0};
@@ -307,6 +310,40 @@ void network_battle_on_lobby_joined(struct Game *game, uint64_t lobby_id)
 	simulation->render_context.assets = game->assets;
 	battle_render_init(&simulation->render_context, &simulation->battle_context);
 }
+
+static bool _network_battle_render_button(UiHierarchy *h, const char *label)
+{
+	static ADJUST_CONST_FLOAT(FONT_SIZE, 48.0f);
+	static ADJUST_CONST_FLOAT(HOVER_FONT_SIZE, 64.0f);
+
+	static ADJUST_CONST_INT(COLOR, 0xFF000000);
+	static ADJUST_CONST_INT(HOVER_COLOR, 0xFF0403e8);
+
+	UiWidgetId row = ui_push_container(h, "row", UI_WidgetFlag_Clickable, (UiSize){0}, (UiSize){0});
+	UiWidgetInputs inputs = ui_widget_behavior(h, row);
+	{
+		int color = inputs.hovered ? HOVER_COLOR : COLOR;
+		float font_size = inputs.hovered ? HOVER_FONT_SIZE : FONT_SIZE;
+		ui_label_nt(h, "name", label, font_size, color);
+	}
+	ui_pop_parent(h);
+
+	return inputs.clicked;
+}
+
+static void _exit_network_battle(struct Game *game)
+{
+	printf("NETWORK_BATTLE: Exit to mainmenu\n");
+	struct NetworkBattle *data = &game->network_battle;
+
+	if (data->lobby_id != 0) {
+		SteamAPI_ISteamMatchmaking_LeaveLobby(SteamAPI_SteamMatchmaking(), data->lobby_id);
+	}
+
+	*data = (struct NetworkBattle){0};
+
+	game->current_state = GAME_STATE_MAIN_MENU;
+	memset(&game->mainmenu, 0, sizeof(struct MainMenu));
 }
 
 void network_battle_create_lobby(struct Game *game)
@@ -418,6 +455,14 @@ bool network_battle_update(struct Game *game, struct GameUpdateContext const *ct
 	}
 	}
 
+	if (data->state == NETWORK_BATTLE_STATE_WAITING_FOR_LOBBY_PLAYERS) {
+		if (data->cancel_pressed) {
+			_exit_network_battle(game);
+			result = true;
+		}
+	}
+	data->cancel_pressed = false;
+
 	return result;
 }
 
@@ -455,11 +500,13 @@ void network_battle_render(struct Game *game)
 		ui_pop_parent(h);
 	} else if (data->state == NETWORK_BATTLE_STATE_WAITING_FOR_LOBBY_PLAYERS) {
 		UiWidgetId outer = ui_push_container(h, "vertical_container", 0, UI_SIZE_PERCENT(1.0f), UI_SIZE_PERCENT(1.0f));
-		ui_widget_set_layout(h, outer, 1, 256.0f); // Y=1
+		ui_widget_set_layout(h, outer, 1, 256.0f);
 		{
 			ui_push_container(h, "row", 0, (UiSize){0}, (UiSize){0});
 			ui_label_nt(h, "text" , "Waiting for players", FONT_SIZE, COLOR);
 			ui_pop_parent(h);
+
+			data->cancel_pressed = _network_battle_render_button(h, "Cancel");
 		}
 		ui_pop_parent(h);
 	} else if (data->state == NETWORK_BATTLE_STATE_PLAY) {

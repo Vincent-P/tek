@@ -31,6 +31,7 @@ struct NetworkBattle
 	GGPOPlayer ggpo_players[2];
 	GGPOPlayerHandle ggpo_player_handles[2];
 	bool ggpo_synchronizing;
+	bool cancel_pressed;
 
 	// State data
 	enum NetworkBattleState state;

@@ -19,6 +19,11 @@ bool mainmenu_update(struct Game *game, struct GameUpdateContext const* ctx)
 	(void)ctx;
 	struct MainMenu *mainmenu = &game->mainmenu;
 
+	if (mainmenu->lab_pressed) {
+		game->current_state = GAME_STATE_LAB;
+		lab_init(game);
+		return true;
+	}
 	if (mainmenu->local_pressed) {
 		game->current_state = GAME_STATE_LOCAL_BATTLE;
 		local_battle_init(game);
@@ -61,6 +66,7 @@ void mainmenu_render(struct Game *game)
 	ui_widget_set_layout(h, outer, 1, 128.0f); // Y=1
 	{
 
+		mainmenu->lab_pressed = _mainmenu_render_button(h, "LAB");
 		mainmenu->local_pressed = _mainmenu_render_button(h, "PLAY LOCAL");
 		mainmenu->network_host_pressed = _mainmenu_render_button(h, "HOST ONLINE");
 		mainmenu->network_join_pressed = _mainmenu_render_button(h, "JOIN ONLINE");

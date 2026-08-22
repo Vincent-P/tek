@@ -607,6 +607,7 @@ SDL_AppResult SDL_AppIterate(void *appstate)
 #include "battle_system.c"
 #include "battle_system_render.c"
 #include "game_mainmenu.c"
+#include "game_lab.c"
 #include "game_local_battle.c"
 #include "game_network_battle.c"
 #include "inputs.c"

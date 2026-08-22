@@ -5,6 +5,7 @@ struct GameUpdateContext;
 
 struct MainMenu
 {
+	bool lab_pressed;
 	bool local_pressed;
 	bool network_host_pressed;
 	bool network_join_pressed;

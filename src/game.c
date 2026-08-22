@@ -33,6 +33,10 @@ static void game_join_steam_lobby(struct Game *game, uint64_t lobby_id)
 		// clean up?
 		break;
 	}
+	case GAME_STATE_LAB: {
+		// clean up?
+		break;
+	}
 	case GAME_STATE_LOCAL_BATTLE: {
 		// clean up?
 		break;
@@ -126,6 +130,9 @@ static void game_steam_callback(struct Game *game, int callback_type, void *call
 		case GAME_STATE_LOCAL_BATTLE: {
 			break;
 		}
+		case GAME_STATE_LAB: {
+			break;
+		}
 		case GAME_STATE_NETWORK_BATTLE: {
 			network_battle_steam_callback(game, NULL, callback_type, callback_data, callback_datasize);
 			break;
@@ -160,6 +167,10 @@ void game_update(struct Game *game, struct GameUpdateContext const* ctx)
 		rerun = mainmenu_update(game, ctx);
 		break;
 	}
+	case GAME_STATE_LAB: {
+		rerun = lab_update(game, ctx);
+		break;
+	}
 	case GAME_STATE_LOCAL_BATTLE: {
 		rerun = local_battle_update(game, ctx);
 		break;
@@ -177,6 +188,10 @@ void game_render(struct Game *game)
 	switch (game->current_state) {
 	case GAME_STATE_MAIN_MENU: {
 		mainmenu_render(game);
+		break;
+	}
+	case GAME_STATE_LAB: {
+		lab_render(game);
 		break;
 	}
 	case GAME_STATE_LOCAL_BATTLE: {

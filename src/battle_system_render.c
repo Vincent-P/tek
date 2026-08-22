@@ -20,6 +20,8 @@ void battle_render_init_player(struct BattleRenderContext *rctx, struct PlayerEn
 
 void battle_render_init(struct BattleRenderContext *rctx, struct BattleContext *ctx)
 {
+	renderer_clear_skeletal_mesh_instances(rctx->renderer);
+
 	battle_render_init_player(rctx, &ctx->battle_state.p1_entity, 0);
 	battle_render_init_player(rctx, &ctx->battle_state.p2_entity, 1);
 }

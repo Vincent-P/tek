@@ -1,6 +1,7 @@
 #pragma once
 
 #include "game_mainmenu.h"
+#include "game_lab.h"
 #include "game_local_battle.h"
 #include "game_network_battle.h"
 #include "ui.h"
@@ -15,6 +16,7 @@ typedef uint64_t SteamAPICall_t;
 enum GameState
 {
 	GAME_STATE_MAIN_MENU = 0,
+	GAME_STATE_LAB,
 	GAME_STATE_LOCAL_BATTLE,
 	GAME_STATE_NETWORK_BATTLE,
 	GAME_STATE_COUNT,
@@ -43,6 +45,7 @@ struct Game
 	// state
 	enum GameState current_state;
 	struct MainMenu mainmenu;
+	struct Lab lab;
 	struct LocalBattle local_battle;
 	struct NetworkBattle network_battle;
 
