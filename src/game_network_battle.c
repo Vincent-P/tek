@@ -244,9 +244,12 @@ void network_battle_state_host(struct Game *game)
 	// Init battle
 	memset(&simulation->battle_context, 0, sizeof(simulation->battle_context));
 	simulation->battle_context.assets = game->assets;
-	simulation->battle_context.renderer = game->renderer;
 	simulation->battle_context.battle_non_state.rounds_first_to = 3;
 	battle_state_init(&simulation->battle_context);
+
+	simulation->render_context.renderer = game->renderer;
+	simulation->render_context.assets = game->assets;
+	battle_render_init(&simulation->render_context, &simulation->battle_context);
 }
 
 void network_battle_on_lobby_joined(struct Game *game, uint64_t lobby_id)
@@ -297,9 +300,13 @@ void network_battle_on_lobby_joined(struct Game *game, uint64_t lobby_id)
 	// Init battle
 	memset(&simulation->battle_context, 0, sizeof(simulation->battle_context));
 	simulation->battle_context.assets = game->assets;
-	simulation->battle_context.renderer = game->renderer;
 	simulation->battle_context.battle_non_state.rounds_first_to = 3;
 	battle_state_init(&simulation->battle_context);
+
+	simulation->render_context.renderer = game->renderer;
+	simulation->render_context.assets = game->assets;
+	battle_render_init(&simulation->render_context, &simulation->battle_context);
+}
 }
 
 void network_battle_create_lobby(struct Game *game)
@@ -420,7 +427,7 @@ void network_battle_render(struct Game *game)
 	struct Simulation *simulation = &game->simulation;
 
 	if (data->state == NETWORK_BATTLE_STATE_PLAY) {
-		battle_render(&simulation->battle_context);
+		battle_render(&simulation->render_context, &simulation->battle_context);
 	}
 
 	UiHierarchy *h = &game->ui;

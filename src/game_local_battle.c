@@ -10,9 +10,12 @@ void local_battle_new_match(struct Game *game)
 
 	memset(&simulation->battle_context, 0, sizeof(simulation->battle_context));
 	simulation->battle_context.assets = game->assets;
-	simulation->battle_context.renderer = game->renderer;
 	simulation->battle_context.battle_non_state.rounds_first_to = 3;
 	battle_state_init(&simulation->battle_context);
+
+	simulation->render_context.renderer = game->renderer;
+	simulation->render_context.assets = game->assets;
+	battle_render_init(&simulation->render_context, &simulation->battle_context);
 }
 
 void local_battle_init(struct Game *game)
@@ -416,7 +419,7 @@ void local_battle_render(struct Game *game)
 	struct LocalBattle *data = &game->local_battle;
 	struct Simulation *simulation = &game->simulation;
 	if (data->state != LOCAL_BATTLE_STATE_END) {
-		battle_render(&simulation->battle_context);
+		battle_render(&simulation->render_context, &simulation->battle_context);
 	}
 
 

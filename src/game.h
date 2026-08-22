@@ -37,6 +37,7 @@ struct Game
 		uint64_t accumulator;
 		uint64_t t;
 		struct BattleContext battle_context;
+		struct BattleRenderContext render_context;
 	} simulation;
 
 	// state

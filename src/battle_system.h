@@ -74,7 +74,6 @@ struct PlayerEntity
 // Non-replicated player state
 struct PlayerNonEntity
 {
-	struct SkeletalMeshInstance mesh_instance; // created from the renderer during init
 	struct AnimPose pose; // technically is game state, but because it's computed each tick, it should be deterministic from the AnimationComponent
 	Float3 hurtboxes_position[MAX_BONES_PER_MESH];
 	Float3 hitboxes_position[MAX_HITBOXES];
@@ -116,7 +115,6 @@ struct BattleNonState
 struct BattleContext
 {
 	// external systems
-	Renderer *renderer;
 	struct AssetLibrary *assets;
 	// battle state
 	struct BattleState battle_state;
@@ -136,6 +134,3 @@ void battle_state_term(struct BattleContext *ctx);
 // GGPO requires a function to simulate 1 frame with specified inputs for rollback.
 struct BattleInputs battle_read_input(struct Inputs const *inputs);
 enum BattleFrameResult battle_simulate_frame(struct BattleContext *ctx, struct BattleInputs input);
-
-// Update renderer with the latest game state.
-void battle_render(struct BattleContext *ctx);
