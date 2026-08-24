@@ -159,8 +159,6 @@ struct BattleInputs battle_read_input(struct Inputs const *inputs)
 		float left_stick_x = SDL_GetGamepadAxis(inputs->gamepads[0], SDL_GAMEPAD_AXIS_LEFTX) / 32768.0f ;
 		float left_stick_y = SDL_GetGamepadAxis(inputs->gamepads[0], SDL_GAMEPAD_AXIS_LEFTY) / 32768.0f;
 
-		printf("[inputs] gamepad left stick %f x %f\n", left_stick_x, left_stick_y);
-
 		if (-stick_deadzone < left_stick_y && left_stick_y < stick_deadzone) {
 			// NONE
 		} else if (left_stick_y < 0.0f) {
@@ -420,8 +418,9 @@ static void _evaluate_hit_conditions(struct PlayerEntity *p1, struct PlayerEntit
 							p2->tek.pushback_remaining_frames = 3;
 							p2->tek.pushback_strength = 0.1f;
 
-						p2->tek.status = CHARACTER_STATUS_BLOCKSTUN;
-						p2->tek.status_remaining = (uint8_t)stun_duration;
+							p2->tek.status = CHARACTER_STATUS_BLOCKSTUN;
+							p2->tek.status_remaining = (uint8_t)stun_duration;
+							p2->tek.status_has_changed = 1;
 						} else {
 							p2->tek.hp -= hit_condition.damage;
 
@@ -433,17 +432,19 @@ static void _evaluate_hit_conditions(struct PlayerEntity *p1, struct PlayerEntit
 								p2->tek.requested_move_id = hit_reaction->standing_move;
 								stun_duration = hit_reaction->standing_stun;
 							}
-						p2->tek.status = CHARACTER_STATUS_HITSTUN;
-						p2->tek.status_remaining = (uint8_t)stun_duration;
+							p2->tek.status = CHARACTER_STATUS_HITSTUN;
+							p2->tek.status_remaining = (uint8_t)stun_duration;
+							p2->tek.status_has_changed = 1;
 						}
 
-					if (p2->tek.hp <= 0) {
-						p2->tek.requested_move_id = (uint32_t)TEK_MOVE_DEATH_ID;
-					}
+						if (p2->tek.hp <= 0) {
+							p2->tek.requested_move_id = (uint32_t)TEK_MOVE_DEATH_ID;
+						}
 					}
 					// Set attacker to recovery
 					p1->tek.status = CHARACTER_STATUS_RECOVERY;
 					p1->tek.status_remaining = current_move->recovery;
+					p2->tek.status_has_changed = 1;
 				}
 			}
 
@@ -495,8 +496,10 @@ enum BattleFrameResult battle_state_update(struct BattleContext *ctx, struct Bat
 	for (uint32_t iplayer = 0; iplayer < ARRAY_LENGTH(players); ++iplayer) {
 		if (players[iplayer]->tek.status_remaining > 0) {
 			players[iplayer]->tek.status_remaining -= 1;
+			players[iplayer]->tek.status_has_changed = 0;
 			if (players[iplayer]->tek.status_remaining == 0) {
 				players[iplayer]->tek.status = CHARACTER_STATUS_IDLE;
+				players[iplayer]->tek.status_has_changed = 1;
 			}
 		}
 	}

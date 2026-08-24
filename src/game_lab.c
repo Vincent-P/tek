@@ -4,7 +4,6 @@
 
 void lab_new_match(struct Game *game)
 {
-	struct Lab *data = &game->lab;
 	struct Simulation *simulation = &game->simulation;
 
 	memset(&simulation->battle_context, 0, sizeof(simulation->battle_context));
@@ -63,12 +62,87 @@ bool lab_update(struct Game *game, struct GameUpdateContext const *ctx)
 		while (simulation->accumulator >= dt) {
 			TracyCZoneN(f, "Battle Frame", true);
 			struct BattleInputs battle_inputs = battle_read_input(inputs);
-			// ggpo_add_local_input
-			// ggpo_synchronize_input
 			enum BattleFrameResult battle_result = battle_simulate_frame(&simulation->battle_context, battle_inputs);
 			TracyCZoneEnd(f);
 
-			// save inputs to replay
+
+			if (simulation->battle_context.battle_state.p2_entity.tek.status_has_changed != 0) {
+				if (simulation->battle_context.battle_state.p2_entity.tek.status == CHARACTER_STATUS_HITSTUN) {
+					// p2 was hit!
+
+					if (data->settings.dummy_action != DUMMY_ACTION_STANDING) {
+						// revert battle state
+						memcpy(&simulation->battle_context.battle_state, &data->previous_frame_sim_state, sizeof(struct BattleState));
+
+						struct tek_Character *p1_char = tek_characters + simulation->battle_context.battle_state.p1_entity.tek.character_id;
+						struct tek_Move *p1_move = tek_character_find_move(p1_char, simulation->battle_context.battle_state.p1_entity.tek.current_move_id);
+						enum tek_HitLevel hit_level = p1_move->hit_level;
+
+						if (data->settings.dummy_action == DUMMY_ACTION_BLOCK_ALL) {
+							if (hit_level == TEK_HIT_LEVEL_LOW) {
+								battle_inputs.player2.motion = TEK_MOTION_INPUT_DB;
+							} else {
+								battle_inputs.player2.motion = TEK_MOTION_INPUT_B;
+							}
+							battle_inputs.player2.actions = 0;
+						} else if (data->settings.dummy_action == DUMMY_ACTION_BLOCK_STANDING) {
+							if (hit_level == TEK_HIT_LEVEL_MID || hit_level == TEK_HIT_LEVEL_HIGH) {
+								battle_inputs.player2.motion = TEK_MOTION_INPUT_B;
+								battle_inputs.player2.actions = 0;
+							} else {
+								// low attack, standing block won't work
+							}
+						} else if (data->settings.dummy_action == DUMMY_ACTION_CROUCH_BLOCK) {
+							if (hit_level == TEK_HIT_LEVEL_LOW || hit_level == TEK_HIT_LEVEL_MID) {
+								battle_inputs.player2.motion = TEK_MOTION_INPUT_DB;
+								battle_inputs.player2.actions = 0;
+							} else {
+								// high attack, crouch block won't work (high crush)
+							}
+						}
+						// simulate again
+						battle_result = battle_simulate_frame(&simulation->battle_context, battle_inputs);
+
+					}
+
+					// Compute frame advantage by simulating battle state and checking idle state!
+					int p1_advantage = 0;
+					{
+						// save state
+						memcpy(&data->previous_frame_sim_state, &simulation->battle_context.battle_state, sizeof(struct BattleState));
+
+						int p1_recover_frame = -1;
+						int p2_recover_frame = -1;
+						struct BattleInputs neutral_inputs = (struct BattleInputs){0};
+						for (int i = 0; i < 120; ++i) {
+							enum BattleFrameResult temp_result = battle_simulate_frame(&simulation->battle_context, neutral_inputs);
+							if (temp_result != BATTLE_FRAME_RESULT_CONTINUE) {
+								break;
+							}
+							bool const has_p1_recovered = simulation->battle_context.battle_state.p1_entity.tek.status == CHARACTER_STATUS_IDLE;
+							bool const has_p2_recovered = simulation->battle_context.battle_state.p2_entity.tek.status == CHARACTER_STATUS_IDLE;
+							if (p1_recover_frame == -1 && has_p1_recovered) {
+								p1_recover_frame = i;
+							}
+							if (p2_recover_frame == -1 && has_p2_recovered) {
+								p2_recover_frame = i;
+							}
+						}
+						p1_advantage = p2_recover_frame - p1_recover_frame;
+
+						// restore state
+						memcpy(&simulation->battle_context.battle_state, &data->previous_frame_sim_state, sizeof(struct BattleState));
+					}
+
+					if (p1_advantage >= 0) {
+						printf("advantage: +%d\n", p1_advantage);
+					} else {
+						printf("advantage: %d\n", p1_advantage);
+					}
+				}
+			}
+
+			memcpy(&data->previous_frame_sim_state, &simulation->battle_context.battle_state, sizeof(struct BattleState));
 			simulation->t += dt;
 			simulation->accumulator -= dt;
 
@@ -88,14 +162,43 @@ bool lab_update(struct Game *game, struct GameUpdateContext const *ctx)
 		if (data->pause_resume_pressed) {
 			data->state = data->pause_previous_state;
 			ASSERT(data->state != LAB_STATE_PAUSE);
-		} else if (data->pause_options_pressed) {
 		} else if (data->pause_mainmenu_pressed) {
 			_exit_lab(game);
 			result = true;
+		} else if (inputs->buttons_was_pressed[InputButtons_W]) {
+			if (data->pause_selected_index > 0) {
+				data->pause_selected_index--;
+			}
+		} else if (inputs->buttons_was_pressed[InputButtons_S]) {
+			if (data->pause_selected_index < 2) {
+				data->pause_selected_index++;
+			}
+		} else if (inputs->buttons_was_pressed[InputButtons_A]
+		           || inputs->buttons_was_pressed[InputButtons_D]
+		           || inputs->gamepad_buttons_is_down[InputGamepadButtons_DPAD_LEFT]
+		           || inputs->gamepad_buttons_is_down[InputGamepadButtons_DPAD_RIGHT]) {
+			if (data->pause_selected_index == 1) {
+				if (inputs->buttons_was_pressed[InputButtons_A]
+				    || inputs->gamepad_buttons_is_down[InputGamepadButtons_DPAD_LEFT]) {
+					if (data->settings.dummy_action > 0) {
+						data->settings.dummy_action--;
+					}
+				} else {
+					if (data->settings.dummy_action < DUMMY_ACTION_BLOCK_ALL) {
+						data->settings.dummy_action++;
+					}
+				}
+			}
+		} else if (inputs->buttons_was_pressed[InputButtons_U]
+		           || inputs->gamepad_buttons_is_down[InputGamepadButtons_SOUTH]) {
+			if (data->pause_selected_index == 0) {
+				data->pause_resume_pressed = true;
+			} else if (data->pause_selected_index == 2) {
+				data->pause_mainmenu_pressed = true;
+			}
 		}
 
 		data->pause_resume_pressed = false;
-		data->pause_options_pressed = false;
 		data->pause_mainmenu_pressed = false;
 		break;
 	}
@@ -148,7 +251,7 @@ static void _lab_render_player_input(UiHierarchy *h, struct BattleState const* b
 
 
 
-static bool _lab_render_button(UiHierarchy *h, const char *label)
+static bool _lab_render_button(UiHierarchy *h, const char *label, bool selected)
 {
 	static ADJUST_CONST_FLOAT(FONT_SIZE, 48.0f);
 	static ADJUST_CONST_FLOAT(HOVER_FONT_SIZE, 64.0f);
@@ -159,8 +262,8 @@ static bool _lab_render_button(UiHierarchy *h, const char *label)
 	UiWidgetId row = ui_push_container(h, "row", UI_WidgetFlag_Clickable, (UiSize){0}, (UiSize){0});
 	UiWidgetInputs inputs = ui_widget_behavior(h, row);
 	{
-		int color = inputs.hovered ? HOVER_COLOR : COLOR;
-		float font_size = inputs.hovered ? HOVER_FONT_SIZE : FONT_SIZE;
+		int color = (selected || inputs.hovered) ? HOVER_COLOR : COLOR;
+		float font_size = (selected || inputs.hovered) ? HOVER_FONT_SIZE : FONT_SIZE;
 		ui_label_nt(h, "name", label, font_size, color);
 	}
 	ui_pop_parent(h);
@@ -325,12 +428,20 @@ void lab_render(struct Game *game)
 	// pause menu
 	if (data->state == LAB_STATE_PAUSE) {
 		UiWidgetId outer = ui_push_container(h, "vertical_container", 0, UI_SIZE_PERCENT(1.0f), UI_SIZE_PERCENT(1.0f));
-		ui_widget_set_layout(h, outer, 1, 128.0f); // Y=1
+		ui_widget_set_layout(h, outer, 1, 128.0f);
 		{
+			const char *dummy_action_names[] = {
+				"Standing",
+				"Block Standing",
+				"Crouch Block",
+				"Block All",
+			};
+			char dummy_action_label[64] = {0};
+			int dummy_action_label_len = sprintf(dummy_action_label, "Dummy Action: %s", dummy_action_names[data->settings.dummy_action]);
 
-			data->pause_resume_pressed = _lab_render_button(h, "Resume");
-			data->pause_options_pressed = _lab_render_button(h, "Options");
-			data->pause_mainmenu_pressed = _lab_render_button(h, "Return to main menu ");
+			data->pause_resume_pressed = _lab_render_button(h, "Resume", data->pause_selected_index == 0);
+			ui_label(h, "dummy_action", ui_string(dummy_action_label, dummy_action_label_len), dummy_action_label_len, data->pause_selected_index == 1 ? 64.0f : 48.0f, data->pause_selected_index == 1 ? 0xFF0403e8 : 0xFF000000);
+			data->pause_mainmenu_pressed = _lab_render_button(h, "Return to main menu ", data->pause_selected_index == 2);
 		}
 		ui_pop_parent(h);
 	}

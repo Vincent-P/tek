@@ -9,19 +9,34 @@ enum LabState
 	LAB_STATE_PAUSE,
 };
 
+enum LabDummyAction
+{
+	DUMMY_ACTION_STANDING,
+	DUMMY_ACTION_BLOCK_STANDING,
+	DUMMY_ACTION_CROUCH_BLOCK,
+	DUMMY_ACTION_BLOCK_ALL,
+};
+
+struct LabSettings
+{
+	enum LabDummyAction dummy_action;
+};
 
 
 struct Lab
 {
+	struct LabSettings settings;
 
-	// States
+	struct BattleState previous_frame_sim_state;
+
+	// State
 	enum LabState state;
 	enum LabState pause_previous_state;
 
 	// UI data
 	bool pause_resume_pressed;
-	bool pause_options_pressed;
 	bool pause_mainmenu_pressed;
+	int pause_selected_index;
 };
 
 

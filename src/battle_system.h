@@ -21,7 +21,7 @@ enum BattleInputBits
 };
 struct BattleInput
 {
-	tek_MotionInput motion;
+	tek_MotionInput motion; // tek_MotionInput, e.g numpad notation *not* BattleInputBits!
 	tek_ActionInputSet actions;
 };
 
@@ -47,6 +47,7 @@ struct TekPlayerComponent
 	// status
 	uint8_t status;
 	uint8_t status_remaining;
+	uint8_t status_has_changed;
 	// status
 	uint32_t requested_move_id;
 	uint32_t current_move_id;
