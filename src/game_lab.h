@@ -15,11 +15,15 @@ enum LabDummyAction
 	DUMMY_ACTION_BLOCK_STANDING,
 	DUMMY_ACTION_CROUCH_BLOCK,
 	DUMMY_ACTION_BLOCK_ALL,
+	DUMMY_ACTION_SIDESTEP_LEFT,
+	DUMMY_ACTION_SIDESTEP_RIGHT,
+	DUMMY_ACTION_COUNT,
 };
 
 struct LabSettings
 {
-	enum LabDummyAction dummy_action;
+	enum LabDummyAction default_action;
+	enum LabDummyAction after_block_action;
 };
 
 
@@ -32,11 +36,15 @@ struct Lab
 	// State
 	enum LabState state;
 	enum LabState pause_previous_state;
+	int p2_last_hit_count_frame;
+	int p2_hit_count;
+	struct BattleInput p2_input_queue[32];
+	int p2_input_queue_length;
 
 	// UI data
 	bool pause_resume_pressed;
 	bool pause_mainmenu_pressed;
-	int pause_selected_index;
+	int pause_row_selected_index;
 };
 
 

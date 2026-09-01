@@ -494,9 +494,9 @@ enum BattleFrameResult battle_state_update(struct BattleContext *ctx, struct Bat
 
 	// Apply status decay
 	for (uint32_t iplayer = 0; iplayer < ARRAY_LENGTH(players); ++iplayer) {
+		players[iplayer]->tek.status_has_changed = 0;
 		if (players[iplayer]->tek.status_remaining > 0) {
 			players[iplayer]->tek.status_remaining -= 1;
-			players[iplayer]->tek.status_has_changed = 0;
 			if (players[iplayer]->tek.status_remaining == 0) {
 				players[iplayer]->tek.status = CHARACTER_STATUS_IDLE;
 				players[iplayer]->tek.status_has_changed = 1;

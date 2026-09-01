@@ -33,6 +33,36 @@ static void _exit_lab(struct Game *game)
 	memset(&game->mainmenu, 0, sizeof(struct MainMenu));
 }
 
+// Compute frame advantage by simulating battle state and checking idle state!
+int _compute_advantage(struct Lab *data, struct Simulation *simulation)
+{
+	// save state
+	memcpy(&data->previous_frame_sim_state, &simulation->battle_context.battle_state, sizeof(struct BattleState));
+
+	int p1_recover_frame = -1;
+	int p2_recover_frame = -1;
+	struct BattleInputs neutral_inputs = (struct BattleInputs){0};
+	for (int i = 0; i < 120; ++i) {
+		enum BattleFrameResult temp_result = battle_simulate_frame(&simulation->battle_context, neutral_inputs);
+		if (temp_result != BATTLE_FRAME_RESULT_CONTINUE) {
+			break;
+		}
+		bool const has_p1_recovered = simulation->battle_context.battle_state.p1_entity.tek.status == CHARACTER_STATUS_IDLE;
+		bool const has_p2_recovered = simulation->battle_context.battle_state.p2_entity.tek.status == CHARACTER_STATUS_IDLE;
+		if (p1_recover_frame == -1 && has_p1_recovered) {
+			p1_recover_frame = i;
+		}
+		if (p2_recover_frame == -1 && has_p2_recovered) {
+			p2_recover_frame = i;
+		}
+	}
+	int advantage = p2_recover_frame - p1_recover_frame;
+
+	// restore state
+	memcpy(&simulation->battle_context.battle_state, &data->previous_frame_sim_state, sizeof(struct BattleState));
+	return advantage;
+}
+
 bool lab_update(struct Game *game, struct GameUpdateContext const *ctx)
 {
 	struct Inputs const* inputs = game->inputs;
@@ -62,37 +92,40 @@ bool lab_update(struct Game *game, struct GameUpdateContext const *ctx)
 		while (simulation->accumulator >= dt) {
 			TracyCZoneN(f, "Battle Frame", true);
 			struct BattleInputs battle_inputs = battle_read_input(inputs);
+			if (data->p2_input_queue_length > 0) {
+				battle_inputs.player2 = data->p2_input_queue[--data->p2_input_queue_length];
+			}
 			enum BattleFrameResult battle_result = battle_simulate_frame(&simulation->battle_context, battle_inputs);
 			TracyCZoneEnd(f);
 
+			bool p2_status_changed = simulation->battle_context.battle_state.p2_entity.tek.status_has_changed != 0;
+			if (p2_status_changed) {
 
-			if (simulation->battle_context.battle_state.p2_entity.tek.status_has_changed != 0) {
+				// Detect hits to block in time.
 				if (simulation->battle_context.battle_state.p2_entity.tek.status == CHARACTER_STATUS_HITSTUN) {
 					// p2 was hit!
+					enum LabDummyAction action = data->p2_hit_count == 0 ? data->settings.default_action : data->settings.after_block_action;
 
-					if (data->settings.dummy_action != DUMMY_ACTION_STANDING) {
-						// revert battle state
-						memcpy(&simulation->battle_context.battle_state, &data->previous_frame_sim_state, sizeof(struct BattleState));
-
+					if (action != DUMMY_ACTION_STANDING) {
 						struct tek_Character *p1_char = tek_characters + simulation->battle_context.battle_state.p1_entity.tek.character_id;
 						struct tek_Move *p1_move = tek_character_find_move(p1_char, simulation->battle_context.battle_state.p1_entity.tek.current_move_id);
 						enum tek_HitLevel hit_level = p1_move->hit_level;
 
-						if (data->settings.dummy_action == DUMMY_ACTION_BLOCK_ALL) {
+						if (action == DUMMY_ACTION_BLOCK_ALL) {
 							if (hit_level == TEK_HIT_LEVEL_LOW) {
 								battle_inputs.player2.motion = TEK_MOTION_INPUT_DB;
 							} else {
 								battle_inputs.player2.motion = TEK_MOTION_INPUT_B;
 							}
 							battle_inputs.player2.actions = 0;
-						} else if (data->settings.dummy_action == DUMMY_ACTION_BLOCK_STANDING) {
+						} else if (action == DUMMY_ACTION_BLOCK_STANDING) {
 							if (hit_level == TEK_HIT_LEVEL_MID || hit_level == TEK_HIT_LEVEL_HIGH) {
 								battle_inputs.player2.motion = TEK_MOTION_INPUT_B;
 								battle_inputs.player2.actions = 0;
 							} else {
 								// low attack, standing block won't work
 							}
-						} else if (data->settings.dummy_action == DUMMY_ACTION_CROUCH_BLOCK) {
+						} else if (action == DUMMY_ACTION_CROUCH_BLOCK) {
 							if (hit_level == TEK_HIT_LEVEL_LOW || hit_level == TEK_HIT_LEVEL_MID) {
 								battle_inputs.player2.motion = TEK_MOTION_INPUT_DB;
 								battle_inputs.player2.actions = 0;
@@ -100,44 +133,41 @@ bool lab_update(struct Game *game, struct GameUpdateContext const *ctx)
 								// high attack, crouch block won't work (high crush)
 							}
 						}
-						// simulate again
-						battle_result = battle_simulate_frame(&simulation->battle_context, battle_inputs);
-
-					}
-
-					// Compute frame advantage by simulating battle state and checking idle state!
-					int p1_advantage = 0;
-					{
-						// save state
-						memcpy(&data->previous_frame_sim_state, &simulation->battle_context.battle_state, sizeof(struct BattleState));
-
-						int p1_recover_frame = -1;
-						int p2_recover_frame = -1;
-						struct BattleInputs neutral_inputs = (struct BattleInputs){0};
-						for (int i = 0; i < 120; ++i) {
-							enum BattleFrameResult temp_result = battle_simulate_frame(&simulation->battle_context, neutral_inputs);
-							if (temp_result != BATTLE_FRAME_RESULT_CONTINUE) {
-								break;
-							}
-							bool const has_p1_recovered = simulation->battle_context.battle_state.p1_entity.tek.status == CHARACTER_STATUS_IDLE;
-							bool const has_p2_recovered = simulation->battle_context.battle_state.p2_entity.tek.status == CHARACTER_STATUS_IDLE;
-							if (p1_recover_frame == -1 && has_p1_recovered) {
-								p1_recover_frame = i;
-							}
-							if (p2_recover_frame == -1 && has_p2_recovered) {
-								p2_recover_frame = i;
-							}
-						}
-						p1_advantage = p2_recover_frame - p1_recover_frame;
-
-						// restore state
+						// revert battle state
 						memcpy(&simulation->battle_context.battle_state, &data->previous_frame_sim_state, sizeof(struct BattleState));
+						// simulate again with new inputs
+						battle_result = battle_simulate_frame(&simulation->battle_context, battle_inputs);
 					}
 
+					int p1_advantage = _compute_advantage(data, simulation);
 					if (p1_advantage >= 0) {
 						printf("advantage: +%d\n", p1_advantage);
 					} else {
 						printf("advantage: %d\n", p1_advantage);
+					}
+					printf("hit count: %d\n", data->p2_hit_count);
+					data->p2_hit_count += 1;
+					data->p2_last_hit_count_frame = simulation->battle_context.battle_state.frame_number;
+
+				} else if (simulation->battle_context.battle_state.p2_entity.tek.status == CHARACTER_STATUS_IDLE) {
+					if (data->p2_hit_count > 0) {
+						if (data->settings.after_block_action == DUMMY_ACTION_SIDESTEP_LEFT) {
+							battle_inputs.player2.motion = TEK_MOTION_INPUT_U;
+							battle_inputs.player2.actions = 0;
+
+							// HACK: if the character status is IDLE, we should be able to sidestep next frame!
+							// Why do we have to queue this input for 2 frames?
+							data->p2_input_queue[data->p2_input_queue_length++] = battle_inputs.player2;
+							data->p2_input_queue[data->p2_input_queue_length++] = battle_inputs.player2;
+						} else if (data->settings.after_block_action == DUMMY_ACTION_SIDESTEP_RIGHT) {
+							battle_inputs.player2.motion = TEK_MOTION_INPUT_D;
+							battle_inputs.player2.actions = 0;
+
+							// HACK: if the character status is IDLE, we should be able to sidestep next frame!
+							// Why do we have to queue this input for 2 frames?
+							data->p2_input_queue[data->p2_input_queue_length++] = battle_inputs.player2;
+							data->p2_input_queue[data->p2_input_queue_length++] = battle_inputs.player2;
+						}
 					}
 				}
 			}
@@ -145,6 +175,9 @@ bool lab_update(struct Game *game, struct GameUpdateContext const *ctx)
 			memcpy(&data->previous_frame_sim_state, &simulation->battle_context.battle_state, sizeof(struct BattleState));
 			simulation->t += dt;
 			simulation->accumulator -= dt;
+			if (data->p2_last_hit_count_frame + 150 < simulation->battle_context.battle_state.frame_number) {
+				data->p2_hit_count = 0;
+			}
 
 			if (battle_result != BATTLE_FRAME_RESULT_CONTINUE) {
 				// The battle is done, restart the simulation from initial state
@@ -162,46 +195,63 @@ bool lab_update(struct Game *game, struct GameUpdateContext const *ctx)
 		if (data->pause_resume_pressed) {
 			data->state = data->pause_previous_state;
 			ASSERT(data->state != LAB_STATE_PAUSE);
-		} else if (data->pause_mainmenu_pressed) {
+		}
+		if (data->pause_mainmenu_pressed) {
 			_exit_lab(game);
 			result = true;
-		} else if (inputs->buttons_was_pressed[InputButtons_W]) {
-			if (data->pause_selected_index > 0) {
-				data->pause_selected_index--;
+		}
+		if (inputs->buttons_was_pressed[InputButtons_W]) {
+			if (data->pause_row_selected_index > 0) {
+				data->pause_row_selected_index -= 1;
 			}
-		} else if (inputs->buttons_was_pressed[InputButtons_S]) {
-			if (data->pause_selected_index < 2) {
-				data->pause_selected_index++;
+		}
+		if (inputs->buttons_was_pressed[InputButtons_S]) {
+			if (data->pause_row_selected_index < 3) {
+				data->pause_row_selected_index += 1;
 			}
-		} else if (inputs->buttons_was_pressed[InputButtons_A]
-		           || inputs->buttons_was_pressed[InputButtons_D]
-		           || inputs->gamepad_buttons_is_down[InputGamepadButtons_DPAD_LEFT]
-		           || inputs->gamepad_buttons_is_down[InputGamepadButtons_DPAD_RIGHT]) {
-			if (data->pause_selected_index == 1) {
-				if (inputs->buttons_was_pressed[InputButtons_A]
-				    || inputs->gamepad_buttons_is_down[InputGamepadButtons_DPAD_LEFT]) {
-					if (data->settings.dummy_action > 0) {
-						data->settings.dummy_action--;
+		}
+
+		bool left_pressed = inputs->buttons_was_pressed[InputButtons_A] || inputs->gamepad_buttons_is_down[InputGamepadButtons_DPAD_LEFT];
+		bool right_pressed = inputs->buttons_was_pressed[InputButtons_D] || inputs->gamepad_buttons_is_down[InputGamepadButtons_DPAD_RIGHT];
+		if (left_pressed || right_pressed)
+			if (data->pause_row_selected_index == 1) {
+				if (left_pressed) {
+					if (data->settings.default_action > 0) {
+						data->settings.default_action--;
 					}
-				} else {
-					if (data->settings.dummy_action < DUMMY_ACTION_BLOCK_ALL) {
-						data->settings.dummy_action++;
+				}
+				if (right_pressed) {
+					if (data->settings.default_action + 1 < DUMMY_ACTION_COUNT) {
+						data->settings.default_action++;
 					}
 				}
 			}
-		} else if (inputs->buttons_was_pressed[InputButtons_U]
-		           || inputs->gamepad_buttons_is_down[InputGamepadButtons_SOUTH]) {
-			if (data->pause_selected_index == 0) {
+			if (data->pause_row_selected_index == 2) {
+				if (left_pressed) {
+					if (data->settings.after_block_action > 0) {
+						data->settings.after_block_action--;
+					}
+				}
+				if (right_pressed) {
+					if (data->settings.after_block_action + 1 < DUMMY_ACTION_COUNT) {
+						data->settings.after_block_action++;
+					}
+				}
+			}
+		}
+		bool activate_pressed = inputs->buttons_was_pressed[InputButtons_U] || inputs->gamepad_buttons_is_down[InputGamepadButtons_SOUTH];
+		data->pause_resume_pressed = false;
+		data->pause_mainmenu_pressed = false;
+		if (activate_pressed) {
+			if (data->pause_row_selected_index == 0) {
 				data->pause_resume_pressed = true;
-			} else if (data->pause_selected_index == 2) {
+			}
+			if (data->pause_row_selected_index == 2) {
 				data->pause_mainmenu_pressed = true;
 			}
 		}
 
-		data->pause_resume_pressed = false;
-		data->pause_mainmenu_pressed = false;
 		break;
-	}
 	}
 
 	return result;
@@ -431,17 +481,22 @@ void lab_render(struct Game *game)
 		ui_widget_set_layout(h, outer, 1, 128.0f);
 		{
 			const char *dummy_action_names[] = {
-				"Standing",
-				"Block Standing",
-				"Crouch Block",
-				"Block All",
+				"standing",
+				"standing block",
+				"crouch block",
+				"block all",
+				"sidestep left",
+				"sidestep right",
 			};
-			char dummy_action_label[64] = {0};
-			int dummy_action_label_len = sprintf(dummy_action_label, "Dummy Action: %s", dummy_action_names[data->settings.dummy_action]);
+			char default_action_label[64] = {0};
+			int default_action_label_len = sprintf(default_action_label, "Action: %s", dummy_action_names[data->settings.default_action]);
+			char after_block_action_label[64] = {0};
+			int after_block_action_label_len = sprintf(after_block_action_label, "After hit or block: %s", dummy_action_names[data->settings.after_block_action]);
 
-			data->pause_resume_pressed = _lab_render_button(h, "Resume", data->pause_selected_index == 0);
-			ui_label(h, "dummy_action", ui_string(dummy_action_label, dummy_action_label_len), dummy_action_label_len, data->pause_selected_index == 1 ? 64.0f : 48.0f, data->pause_selected_index == 1 ? 0xFF0403e8 : 0xFF000000);
-			data->pause_mainmenu_pressed = _lab_render_button(h, "Return to main menu ", data->pause_selected_index == 2);
+			data->pause_resume_pressed = _lab_render_button(h, "Resume", data->pause_row_selected_index == 0);
+			ui_label(h, "default_action", ui_string(default_action_label, default_action_label_len), default_action_label_len, 48.0f, data->pause_row_selected_index == 1 ? 0xFF0403e8 : 0xFF000000);
+			ui_label(h, "after_blcok_action", ui_string(after_block_action_label, after_block_action_label_len), after_block_action_label_len, 48.0f, data->pause_row_selected_index == 2 ? 0xFF0403e8 : 0xFF000000);
+			data->pause_mainmenu_pressed = _lab_render_button(h, "Return to main menu ", data->pause_row_selected_index == 3);
 		}
 		ui_pop_parent(h);
 	}
