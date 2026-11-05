@@ -1,7 +1,9 @@
 #pragma once
+#include "anim.h"
 
 struct BattleContext;
 struct AssetLibrary;
+typedef struct Renderer Renderer;
 
 struct BattleRenderContext
 {

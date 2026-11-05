@@ -1,10 +1,10 @@
-#define _CRT_SECURE_NO_WARNINGS
 #define SDL_MAIN_USE_CALLBACKS
-#define MODE_PRODUCTION
+//#define MODE_PRODUCTION
 #define ADJUST_IMPLEMENTATION
 
+#include <LivePP/API/x64/LPP_API_x64_CPP.h>
 #include <SDL3/SDL_main.h>
-#include <SDL3/SDL_timer.h>
+#include <SDL3/SDL.h>
 #include <stdio.h>
 #include <assert.h>
 #include <math.h>
@@ -114,6 +114,15 @@ static void postload_assets(struct AssetLibrary *assets, struct Renderer *render
 static void ImGui_ImplSDL3_PlatformSetImeData(ImGuiContext*, ImGuiViewport* viewport, ImGuiPlatformImeData* data);
 SDL_AppResult SDL_AppInit(void **appstate, int argc, char **argv)
 {
+
+	LppDefaultAgent lppAgent = LppCreateDefaultAgent(NULL, L"LivePP");
+	if (!LppIsValidDefaultAgent(&lppAgent)) {
+		return 1;
+	}
+
+	wchar_t const* module = LppGetCurrentModulePath();
+	lppAgent.EnableModules(&module, 1, LPP_MODULES_OPTION_ALL_IMPORT_MODULES, NULL, NULL);
+
 	// options
 	int i_starting_state_opt = argc;
 	int starting_state = -1;

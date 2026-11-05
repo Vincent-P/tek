@@ -36,7 +36,7 @@ struct Lab
 	// State
 	enum LabState state;
 	enum LabState pause_previous_state;
-	int p2_last_hit_count_frame;
+	uint32_t p2_last_hit_count_frame;
 	int p2_hit_count;
 	struct BattleInput p2_input_queue[32];
 	int p2_input_queue_length;

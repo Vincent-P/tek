@@ -1,3 +1,10 @@
+#include "ui.h"
+#include "core.h"
+#include "drawer2d.h"
+
+#include <string.h>
+#include <dcimgui.h>
+
 static char ui_mem[1024];
 static Arena ui_arena;
 

@@ -1,5 +1,10 @@
 #include "battle_system_render.h"
+
+#include "battle_system.h"
+#include "debugdraw.h"
+#include "editor.h"
 #include "renderer.h"
+#include <tracy/tracy/TracyC.h>
 
 void battle_render_init_player(struct BattleRenderContext *rctx, struct PlayerEntity *p, uint32_t iplayer)
 {

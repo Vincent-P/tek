@@ -1,4 +1,5 @@
 #include "tek.h"
+#include "file.h"
 #include <json.h>
 
 #if !defined(XXH_INLINE_ALL)

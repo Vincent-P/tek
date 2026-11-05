@@ -1,4 +1,20 @@
 #pragma once
+#include <stdint.h>
+#include "maths.h"
+
+#define DD_POINTS_CAPACITY 128
+#define DD_LINES_CAPACITY 1024
+
+struct DebugDraw
+{
+	Float3 points[DD_POINTS_CAPACITY];
+	uint32_t points_length;
+	Float3 lines_from[DD_LINES_CAPACITY];
+	Float3 lines_to[DD_LINES_CAPACITY];
+	uint32_t lines_col[DD_LINES_CAPACITY];
+	uint32_t lines_length;
+};
+extern struct DebugDraw g_dd;
 
 // AABBGGRR
 #define DD_RED   (uint32_t)0xff0000ff

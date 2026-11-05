@@ -1,4 +1,6 @@
 #include "watcher.h"
+#include <assert.h>
+#include <stdio.h>
 #include <windows.h>
 
 char g_watcher_memory[512];

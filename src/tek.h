@@ -1,4 +1,6 @@
 #pragma once
+#include <stdint.h>
+#include "asset.h"
 
 #define MAX_CANCELS_PER_MOVE 8
 #define MAX_HIT_CONDITIONS_PER_MOVE 8
@@ -248,6 +250,7 @@ struct tek_Character
 // ====
 struct tek_Character tek_characters[1] = {0};
 const char* tek_characters_filename[1] = {"michel.character.json"};
+extern const char* tek_HitLevel_str[TEK_HIT_LEVEL_COUNT];
 
 void tek_read_character_json();
 

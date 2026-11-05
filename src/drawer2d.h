@@ -1,4 +1,6 @@
 #pragma once
+#include "core.h"
+
 #define DRAWER_2D_VERTEX_CAPACITY (8 * 1024)
 #define DRAWER_2D_INDEX_CAPACITY (32 * 1024)
 
@@ -20,13 +22,13 @@ struct Drawer2D
 	uint32_t current_color;
 	float viewport_width;
 	float viewport_height;
-    
+
 	float clip_x;
 	float clip_y;
 	float clip_w;
 	float clip_h;
 
-	uint32_t current_vertices_length;	
+	uint32_t current_vertices_length;
 	uint32_t current_indices_length;
 
 	struct Vertex2D current_vertices[DRAWER_2D_VERTEX_CAPACITY];

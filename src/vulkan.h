@@ -1,4 +1,6 @@
 #pragma once
+#include "core.h"
+#include "asset.h"
 
 
 typedef struct VulkanDevice VulkanDevice;
@@ -163,3 +165,5 @@ void vulkan_dispatch(VulkanDevice *device, VulkanFrame *frame, uint32_t x, uint3
 // temp
 void vulkan_bind_texture(VulkanDevice *device, VulkanFrame *frame, uint32_t texture, uint32_t slot);
 void vulkan_bind_image(VulkanDevice *device, VulkanFrame *frame, uint32_t texture, uint32_t slot);
+void vulkan_bind_rt_as_texture(VulkanDevice *device, VulkanFrame *frame, uint32_t rt_handle, uint32_t slot);
+void vulkan_bind_rt_as_image(VulkanDevice *device, VulkanFrame *frame, uint32_t rt_handle, uint32_t slot);

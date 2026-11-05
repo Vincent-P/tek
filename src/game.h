@@ -4,6 +4,7 @@
 #include "game_lab.h"
 #include "game_local_battle.h"
 #include "game_network_battle.h"
+#include "inputs.h"
 #include "ui.h"
 
 

@@ -1,7 +1,12 @@
 #include "drawer2d.h"
 #include "atlas2d.h"
+#include "vulkan.h"
+#include "renderer.h"
+#include "renderer_internal.h"
+
 #define STB_TRUETYPE_IMPLEMENTATION
 #include <stb_truetype.h>
+#include <stdio.h>
 #include <utf8.h>
 
 

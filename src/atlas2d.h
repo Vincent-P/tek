@@ -1,5 +1,5 @@
 #pragma once
-
+#include "core.h"
 
 struct Atlas2D;
 struct atlas2d_Allocation

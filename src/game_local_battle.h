@@ -1,6 +1,7 @@
 #pragma once
 #include "battle_system.h"
 #include "battle_system_render.h"
+#include "ui.h"
 
 #define REPLAY_LENGTH_IN_FRAMES (60*60*60) // 1 hour
 
@@ -57,3 +58,6 @@ void local_battle_init(struct Game *game);
 void local_battle_term(struct Game *game);
 bool local_battle_update(struct Game *game, struct GameUpdateContext const *ctx);
 void local_battle_render(struct Game *game);
+
+// Shared with the network battle state for rendering player input history
+void _local_battle_render_player_input(UiHierarchy *h, struct BattleState const* battle_state, struct TekPlayerComponent const *p1);

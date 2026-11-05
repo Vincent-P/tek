@@ -1,7 +1,15 @@
 #include "game_network_battle.h"
 
+
+#include "battle_system.h"
+#include "game.h"
+#include "game_local_battle.h"
 #include "steam_api_c.h"
 #include "ui_helpers.h"
+#include <adjust.h>
+#include <dcimgui.h>
+#include <stdio.h>
+#include <tracy/tracy/TracyC.h>
 
 
 // ggpo callbacks

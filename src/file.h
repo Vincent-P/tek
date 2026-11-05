@@ -1,6 +1,8 @@
 #pragma once
 #include "serializer.h"
 
+#include <stdio.h>
+
 struct Blob file_read_entire_file(const char* path)
 {
 	FILE *f = fopen(path, "rb");

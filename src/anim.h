@@ -1,4 +1,5 @@
 #pragma once
+#include "maths.h"
 
 #define MAX_BONES_PER_MESH 256
 #define MAX_ANIMATIONS_PER_ASSET 64

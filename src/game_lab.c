@@ -1,6 +1,11 @@
 #include "game_lab.h"
+
 #include "battle_system.h"
+#include "game.h"
 #include "ui_helpers.h"
+#include <adjust.h>
+#include <stdio.h>
+#include <tracy/tracy/TracyC.h>
 
 void lab_new_match(struct Game *game)
 {
@@ -28,7 +33,7 @@ static void _exit_lab(struct Game *game)
 	printf("LAB: Exit to mainmenu\n");
 
 	battle_state_term(&game->simulation.battle_context);
-
+	battle_render_term(&game->simulation.render_context);
 	game->current_state = GAME_STATE_MAIN_MENU;
 	memset(&game->mainmenu, 0, sizeof(struct MainMenu));
 }
@@ -193,65 +198,19 @@ bool lab_update(struct Game *game, struct GameUpdateContext const *ctx)
 
 	case LAB_STATE_PAUSE: {
 		if (data->pause_resume_pressed) {
+			data->pause_resume_pressed = false;
 			data->state = data->pause_previous_state;
 			ASSERT(data->state != LAB_STATE_PAUSE);
 		}
 		if (data->pause_mainmenu_pressed) {
+			data->pause_mainmenu_pressed = false;
 			_exit_lab(game);
 			result = true;
 		}
-		if (inputs->buttons_was_pressed[InputButtons_W]) {
-			if (data->pause_row_selected_index > 0) {
-				data->pause_row_selected_index -= 1;
-			}
-		}
-		if (inputs->buttons_was_pressed[InputButtons_S]) {
-			if (data->pause_row_selected_index < 3) {
-				data->pause_row_selected_index += 1;
-			}
-		}
 
-		bool left_pressed = inputs->buttons_was_pressed[InputButtons_A] || inputs->gamepad_buttons_is_down[InputGamepadButtons_DPAD_LEFT];
-		bool right_pressed = inputs->buttons_was_pressed[InputButtons_D] || inputs->gamepad_buttons_is_down[InputGamepadButtons_DPAD_RIGHT];
-		if (left_pressed || right_pressed)
-			if (data->pause_row_selected_index == 1) {
-				if (left_pressed) {
-					if (data->settings.default_action > 0) {
-						data->settings.default_action--;
-					}
-				}
-				if (right_pressed) {
-					if (data->settings.default_action + 1 < DUMMY_ACTION_COUNT) {
-						data->settings.default_action++;
-					}
-				}
-			}
-			if (data->pause_row_selected_index == 2) {
-				if (left_pressed) {
-					if (data->settings.after_block_action > 0) {
-						data->settings.after_block_action--;
-					}
-				}
-				if (right_pressed) {
-					if (data->settings.after_block_action + 1 < DUMMY_ACTION_COUNT) {
-						data->settings.after_block_action++;
-					}
-				}
-			}
-		}
-		bool activate_pressed = inputs->buttons_was_pressed[InputButtons_U] || inputs->gamepad_buttons_is_down[InputGamepadButtons_SOUTH];
-		data->pause_resume_pressed = false;
-		data->pause_mainmenu_pressed = false;
-		if (activate_pressed) {
-			if (data->pause_row_selected_index == 0) {
-				data->pause_resume_pressed = true;
-			}
-			if (data->pause_row_selected_index == 2) {
-				data->pause_mainmenu_pressed = true;
-			}
-		}
 
 		break;
+	}
 	}
 
 	return result;
@@ -323,6 +282,7 @@ static bool _lab_render_button(UiHierarchy *h, const char *label, bool selected)
 
 void lab_render(struct Game *game)
 {
+	struct Inputs const *inputs = game->inputs;
 	struct Lab *data = &game->lab;
 	struct Simulation *simulation = &game->simulation;
 	battle_render(&simulation->render_context, &simulation->battle_context);
@@ -477,6 +437,46 @@ void lab_render(struct Game *game)
 
 	// pause menu
 	if (data->state == LAB_STATE_PAUSE) {
+		if (inputs->buttons_was_pressed[InputButtons_W]) {
+			if (data->pause_row_selected_index > 0) {
+				data->pause_row_selected_index -= 1;
+			}
+		}
+		if (inputs->buttons_was_pressed[InputButtons_S]) {
+			if (data->pause_row_selected_index < 3) {
+				data->pause_row_selected_index += 1;
+			}
+		}
+
+		bool left_pressed = inputs->buttons_was_pressed[InputButtons_A] || inputs->gamepad_buttons_is_down[InputGamepadButtons_DPAD_LEFT];
+		bool right_pressed = inputs->buttons_was_pressed[InputButtons_D] || inputs->gamepad_buttons_is_down[InputGamepadButtons_DPAD_RIGHT];
+		if (left_pressed || right_pressed) {
+			if (data->pause_row_selected_index == 1) {
+				if (left_pressed) {
+					if (data->settings.default_action > 0) {
+						data->settings.default_action--;
+					}
+				}
+				if (right_pressed) {
+					if (data->settings.default_action + 1 < DUMMY_ACTION_COUNT) {
+						data->settings.default_action++;
+					}
+				}
+			}
+			if (data->pause_row_selected_index == 2) {
+				if (left_pressed) {
+					if (data->settings.after_block_action > 0) {
+						data->settings.after_block_action--;
+					}
+				}
+				if (right_pressed) {
+					if (data->settings.after_block_action + 1 < DUMMY_ACTION_COUNT) {
+						data->settings.after_block_action++;
+					}
+				}
+			}
+		}
+
 		UiWidgetId outer = ui_push_container(h, "vertical_container", 0, UI_SIZE_PERCENT(1.0f), UI_SIZE_PERCENT(1.0f));
 		ui_widget_set_layout(h, outer, 1, 128.0f);
 		{
@@ -499,6 +499,18 @@ void lab_render(struct Game *game)
 			data->pause_mainmenu_pressed = _lab_render_button(h, "Return to main menu ", data->pause_row_selected_index == 3);
 		}
 		ui_pop_parent(h);
+
+
+		// Important to set pressed boolean *AFTER* the UI set it to false if the button is not pressed
+		bool activate_pressed = inputs->buttons_was_pressed[InputButtons_U] || inputs->gamepad_buttons_is_down[InputGamepadButtons_SOUTH];
+		if (activate_pressed) {
+			if (data->pause_row_selected_index == 0) {
+				data->pause_resume_pressed = true;
+			}
+			if (data->pause_row_selected_index == 3) {
+				data->pause_mainmenu_pressed = true;
+			}
+		}
 	}
 
 }

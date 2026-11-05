@@ -1,4 +1,8 @@
 #pragma once
+#include "core.h"
+
+typedef struct SDL_Gamepad SDL_Gamepad;
+typedef union SDL_Event SDL_Event;
 
 enum InputButtons
 {
@@ -64,7 +68,7 @@ struct Inputs
 	// from events
 	bool buttons_is_down[InputButtons_Count];
 	bool buttons_was_pressed[InputButtons_Count];
-	
+
 	bool is_mouse_down;
 };
 

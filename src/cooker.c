@@ -1,4 +1,3 @@
-#define _CRT_SECURE_NO_WARNINGS
 #include <stdio.h>
 #include <stdint.h>
 #include <stdbool.h>
@@ -6,15 +5,13 @@
 #include <string.h>
 #include <assert.h>
 #include <math.h>
-
 #define XXH_INLINE_ALL
 #include <xxhash.h>
 #include <json.h>
 #include <shaderc/shaderc.h>
 #include <ufbx.h>
 
-#define ARRAY_LENGTH(x) (sizeof(x)/sizeof(*x))
-
+#include "core.h"
 #include "asset.h"
 #include "file.h"
 #include "vulkan.h" // for RENDER_PASSES

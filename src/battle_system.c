@@ -3,6 +3,10 @@
 #include "debugdraw.h"
 #include "editor.h"
 
+#include <adjust.h>
+#include <SDL3/SDL_gamepad.h>
+#include <tracy/tracy/TracyC.h>
+
 struct CancelContext
 {
 	uint32_t current_frame;
@@ -12,7 +16,7 @@ struct CancelContext
 
 
 // -- Battle Inputs
-static const char* _get_motion_label(struct BattleInput input)
+const char* _get_motion_label(struct BattleInput input)
 {
 	const char *MOTIONS_LABELS[] = {
 		" ",
@@ -30,7 +34,7 @@ static const char* _get_motion_label(struct BattleInput input)
 	return MOTIONS_LABELS[input.motion];
 }
 
-static const char* _get_action_label(struct BattleInput input)
+const char* _get_action_label(struct BattleInput input)
 {
 	const char *ACTIONS_LABELS[] = {
 		" ",

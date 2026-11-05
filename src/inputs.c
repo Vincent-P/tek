@@ -1,4 +1,8 @@
 #include "inputs.h"
+#include <SDL3/SDL_events.h>
+#include <SDL3/SDL_gamepad.h>
+#include <dcimgui.h>
+#include <stdio.h>
 
 const char* InputButtons_str[InputButtons_Count] =
 	{

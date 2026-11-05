@@ -1,4 +1,5 @@
 #include "ui_helpers.h"
+#include "core.h"
 
 UiWidgetId ui_push_column(UiHierarchy *h, const char *string, UiWidgetFlags flags)
 {

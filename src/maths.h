@@ -1,5 +1,9 @@
 #pragma once
 
+// #include <stdint.h>
+#include "serializer.h"
+#include <math.h>
+
 typedef union Float2 Float2;
 typedef union Float3 Float3;
 union Float2

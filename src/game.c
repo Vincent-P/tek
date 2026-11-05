@@ -1,6 +1,9 @@
 #include "game.h"
 
 #include "steam_api_c.h"
+#include "debugdraw.h"
+#include <stdio.h>
+#include <dcimgui.h>
 
 void game_first_init(struct Game *game)
 {

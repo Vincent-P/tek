@@ -1,5 +1,6 @@
 #pragma once
 #include "maths.h"
+#include "asset.h"
 
 struct AABB
 {

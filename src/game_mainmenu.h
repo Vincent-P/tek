@@ -1,4 +1,6 @@
 #pragma once
+#include "core.h"
+
 struct Game;
 struct GameUpdateContext;
 

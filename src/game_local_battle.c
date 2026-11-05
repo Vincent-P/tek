@@ -1,6 +1,12 @@
 #include "game_local_battle.h"
+
 #include "battle_system.h"
+#include "game.h"
 #include "ui_helpers.h"
+#include <adjust.h>
+#include <dcimgui.h>
+#include <stdio.h>
+#include <tracy/tracy/TracyC.h>
 
 void local_battle_new_match(struct Game *game)
 {
@@ -351,7 +357,7 @@ bool local_battle_update(struct Game *game, struct GameUpdateContext const *ctx)
 }
 
 
-static void _local_battle_render_player_input(UiHierarchy *h, struct BattleState const* battle_state, struct TekPlayerComponent const *p1)
+void _local_battle_render_player_input(UiHierarchy *h, struct BattleState const* battle_state, struct TekPlayerComponent const *p1)
 {
 	uint32_t count = INPUT_BUFFER_SIZE;
 	if (p1->input_buffer_head < count) {

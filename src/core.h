@@ -1,5 +1,9 @@
 #pragma once
 
+#include <SDL3/SDL_stdinc.h>
+#include <stdlib.h>
+#include <string.h>
+
 #define ASSERT(x) if ((x) == false) __debugbreak();
 #define UNREACHABLE __debugbreak();
 

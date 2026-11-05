@@ -1,5 +1,9 @@
 #include "editor.h"
 
+#include "battle_system.h"
+#include <dcimgui.h>
+#include <float.h>
+
 void _display_spatial_component(struct SpatialComponent *spatial)
 {
             ImGui_InputFloat3("x", &spatial->world_transform.cols[0].x);

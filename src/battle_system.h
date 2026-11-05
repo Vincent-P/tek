@@ -1,6 +1,7 @@
 #pragma once
 #include "tek.h"
 #include "game_components.h"
+#include "renderer.h" // for Camera
 
 #define INPUT_BUFFER_SIZE 128 // Number of different inputs in the in buffer
 
@@ -135,3 +136,7 @@ void battle_state_term(struct BattleContext *ctx);
 // GGPO requires a function to simulate 1 frame with specified inputs for rollback.
 struct BattleInputs battle_read_input(struct Inputs const *inputs);
 enum BattleFrameResult battle_simulate_frame(struct BattleContext *ctx, struct BattleInputs input);
+
+// Debug labels for rendering input history
+const char* _get_motion_label(struct BattleInput input);
+const char* _get_action_label(struct BattleInput input);
