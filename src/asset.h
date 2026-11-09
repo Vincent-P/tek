@@ -1,6 +1,6 @@
 #pragma once
+
 #include "serializer.h"
-#include "maths.h"
 #include "anim.h"
 
 #define AssetId uint32_t

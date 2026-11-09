@@ -257,7 +257,7 @@
 			"standing_counter_hit_move": "standing hit",
 			"standing_counter_hit_stun": 8,
 			"standing_block_move": "standing block",
-			"standing_block_stun": 1,
+			"standing_block_stun": -1,
 		    },
 		},
 	    ],

@@ -5,7 +5,6 @@
 #elif defined(__linux__)
 #include <vulkan/vulkan_wayland.h>
 #endif
-
 #include <stdio.h>
 #include <tracy/tracy/TracyC.h>
 

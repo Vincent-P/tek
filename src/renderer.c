@@ -1,11 +1,7 @@
-#include "renderer.h"
 #include "renderer_internal.h"
-#include "file.h"
 #include "drawer2d.h"
 #include "debugdraw.h"
-#include "vulkan.h"
 #include "vulkan_internal.h"
-#include "game_components.h"
 #include "battle_system.h"
 
 #include <offalloc.h>

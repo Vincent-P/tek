@@ -1,5 +1,4 @@
 #include "asset.h"
-#include "anim.h"
 
 void Serialize_MaterialAsset(Serializer *serializer, MaterialAsset *value)
 {

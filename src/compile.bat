@@ -47,4 +47,4 @@ rem cl.exe src/ui_helpers.c /c   %common_flags% %lpp_flags% %vulkan_flags% %trac
 rem cl.exe src/editor.c /c  %common_flags% %lpp_flags% %vulkan_flags% %tracy_flags% %ggpo_flags%
 
 cl.exe src/main.c %common_flags% %lpp_flags% %vulkan_flags% %tracy_flags% %ggpo_flags% /link /out:game.exe %link_flags% %sdl_link_flags% %vulkan_link_flags% %imgui_link_flags% %tracy_link_flags% %ggpo_link_flags% %steamworks_link_flags%
-rem cl.exe src/cooker.c %common_flags% %vulkan_flags% /link /out:cooker.exe %vulkan_link_flags% shaderc_shared.lib /DEBUG:FULL
+cl.exe src/cooker.c %common_flags% %vulkan_flags% /link /out:cooker.exe %vulkan_link_flags% shaderc_shared.lib /DEBUG:FULL

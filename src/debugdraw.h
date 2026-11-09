@@ -1,5 +1,4 @@
 #pragma once
-#include <stdint.h>
 #include "maths.h"
 
 #define DD_POINTS_CAPACITY 128
