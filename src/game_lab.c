@@ -138,6 +138,7 @@ bool lab_update(struct Game *game, struct GameUpdateContext const *ctx)
 								// high attack, crouch block won't work (high crush)
 							}
 						}
+
 						// revert battle state
 						memcpy(&simulation->battle_context.battle_state, &data->previous_frame_sim_state, sizeof(struct BattleState));
 						// simulate again with new inputs

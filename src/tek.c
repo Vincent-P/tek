@@ -440,7 +440,7 @@ static void tek_read_json_hitbox(struct tek_Character *character, struct json_ob
 static uint32_t tek_create_hit_reactions_move(struct tek_Character *character,
 					  uint32_t ireactions,
 					  struct tek_Move *base_move,
-					  uint8_t stun,
+					  int8_t stun,
 					  const char *fmt)
 {
 	ASSERT(character->moves_length + 1 < ARRAY_LENGTH(character->moves));
