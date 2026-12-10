@@ -121,6 +121,48 @@ bool anim_evaluate_animation(struct AnimSkeleton const *skeleton, Animation cons
 	return has_ended;
 }
 
+void anim_evaluate_animation_blend(struct AnimSkeleton const *skeleton, Animation const *old_anim, uint32_t old_frame, Animation const *new_anim, uint32_t new_frame, struct AnimPose *out_pose, float weight)
+{
+	uint32_t count = new_anim->tracks[0].translations.length;
+	if (new_frame >= count) {
+		new_frame = count - 1;
+	}
+	out_pose->bones_length = skeleton->bones_length;
+	for (uint32_t ibone = 0; ibone < new_anim->tracks_length; ++ibone) {
+		Float3 translation = new_anim->tracks[ibone].translations.data[new_frame];
+		Quat rotation = new_anim->tracks[ibone].rotations.data[new_frame];
+		float scale = new_anim->tracks[ibone].scales.data[new_frame];
+		if (old_anim != NULL && weight < 1.0f) {
+			uint32_t old_count = old_anim->tracks[0].translations.length;
+			uint32_t oframe = old_frame;
+			if (oframe >= old_count) {
+				oframe = old_count - 1;
+			}
+			Float3 old_translation = old_anim->tracks[ibone].translations.data[oframe];
+			Quat old_rotation = old_anim->tracks[ibone].rotations.data[oframe];
+			float old_scale = old_anim->tracks[ibone].scales.data[oframe];
+			translation = float3_lerp(old_translation, translation, weight);
+			rotation = quat_slerp(old_rotation, rotation, weight);
+			scale = float_lerp(old_scale, scale, weight);
+		}
+		out_pose->local_transforms[ibone] = float3x4_from_transform(translation, rotation, float3_from_float(scale));
+	}
+
+	// Root motion: always from the new animation
+	if (new_frame > 0) {
+		Float3 prev_translation = new_anim->root_motion_track.translations.data[new_frame-1];
+		Float3 current_translation = new_anim->root_motion_track.translations.data[new_frame];
+		out_pose->root_motion_delta_translation = float3_sub(current_translation, prev_translation);
+
+		Quat prev_rotation = new_anim->root_motion_track.rotations.data[new_frame-1];
+		Quat current_rotation = new_anim->root_motion_track.rotations.data[new_frame];
+		out_pose->root_motion_delta_rotation = quat_delta(current_rotation, prev_rotation);
+	} else {
+		out_pose->root_motion_delta_translation = (Float3){0.0f, 0.0f, 0.0f};
+		out_pose->root_motion_delta_rotation = (Quat){0.0f, 0.0f, 0.0f, 1.0f};
+	}
+}
+
 void anim_pose_compute_global_transforms(struct AnimSkeleton const *skeleton, struct AnimPose *pose)
 {
 	pose->global_transforms[0] = float3x4_mul(skeleton->bones_global_transforms[0], pose->local_transforms[0]);

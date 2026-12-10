@@ -3,6 +3,7 @@
 
 #define MAX_BONES_PER_MESH 256
 #define MAX_ANIMATIONS_PER_ASSET 64
+#define ANIM_BLEND_DURATION_FRAMES 8
 
 #define AssetId uint32_t
 typedef struct AnimTrack AnimTrack;
@@ -99,6 +100,9 @@ void Serialize_AnimSkeleton(Serializer *serializer, AnimSkeleton *value);
 void Serialize_SkeletalMeshAsset(Serializer *serializer, SkeletalMeshAsset *value);
 
 bool anim_evaluate_animation(struct AnimSkeleton const *skeleton, Animation const* anim, struct AnimPose *out_pose, uint32_t frame);
+// Evaluates old_anim (frozen at old_frame) and new_anim (at new_frame), blended per bone by weight (0 = old, 1 = new).
+// Root motion delta comes from the new animation only.
+void anim_evaluate_animation_blend(struct AnimSkeleton const *skeleton, Animation const *old_anim, uint32_t old_frame, Animation const *new_anim, uint32_t new_frame, struct AnimPose *out_pose, float weight);
 void anim_pose_compute_global_transforms(struct AnimSkeleton const *skeleton, struct AnimPose *pose);
 
 void skeletal_mesh_create_instance(struct SkeletalMeshAsset const *asset, struct SkeletalMeshInstance *instance, struct AnimSkeleton const *skeleton);

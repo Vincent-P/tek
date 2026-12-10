@@ -242,10 +242,18 @@ void battle_state_new_round(struct BattleContext *ctx)
 	state->p1_entity.anim_skeleton.anim_skeleton_id = c1->anim_skeleton_id;
 	state->p1_entity.animation.animation_id = idle_anim_id; // idle
 	state->p1_entity.animation.frame = 0;
+	state->p1_entity.animation.previous_animation_id = 0;
+	state->p1_entity.animation.previous_frame = 0;
+	state->p1_entity.animation.blend_remaining = 0;
+	state->p1_entity.animation.blend_duration = 0;
 
 	state->p2_entity.anim_skeleton.anim_skeleton_id = c2->anim_skeleton_id;
 	state->p2_entity.animation.animation_id = idle_anim_id; // idle
 	state->p2_entity.animation.frame = 0;
+	state->p2_entity.animation.previous_animation_id = 0;
+	state->p2_entity.animation.previous_frame = 0;
+	state->p2_entity.animation.blend_remaining = 0;
+	state->p2_entity.animation.blend_duration = 0;
 
 	// Reset camera
 	struct BattleNonState *nonstate = &ctx->battle_non_state;
@@ -516,6 +524,13 @@ enum BattleFrameResult battle_state_update(struct BattleContext *ctx, struct Bat
 			struct Animation const *animation = asset_library_get_animation(ctx->assets, request_move->animation_id);
 			(void)animation;
 
+			struct AnimationComponent *anim_component = &players[iplayer]->animation;
+			if (anim_component->animation_id != request_move->animation_id) {
+				anim_component->previous_animation_id = anim_component->animation_id;
+				anim_component->previous_frame = anim_component->frame;
+				anim_component->blend_remaining = ANIM_BLEND_DURATION_FRAMES;
+				anim_component->blend_duration = ANIM_BLEND_DURATION_FRAMES;
+			}
 			players[iplayer]->animation.animation_id = request_move->animation_id;
 			players[iplayer]->animation.frame = 0;
 			players[iplayer]->tek.current_move_id = requested_move_id;
@@ -604,6 +619,13 @@ enum BattleFrameResult battle_state_update(struct BattleContext *ctx, struct Bat
 			if (request_move != NULL) {
 		struct Animation const *anim = asset_library_get_animation(ctx->assets, request_move->animation_id);
 		(void)anim;
+				struct AnimationComponent *anim_component = &players[iplayer]->animation;
+				if (anim_component->animation_id != request_move->animation_id) {
+					anim_component->previous_animation_id = anim_component->animation_id;
+					anim_component->previous_frame = anim_component->frame;
+					anim_component->blend_remaining = ANIM_BLEND_DURATION_FRAMES;
+					anim_component->blend_duration = ANIM_BLEND_DURATION_FRAMES;
+				}
 				players[iplayer]->animation.animation_id = request_move->animation_id;
 				if (cancel->type == TEK_CANCEL_TYPE_SINGLE_LOOP || cancel->type == TEK_CANCEL_TYPE_SINGLE_CONTINUE) {
 					players[iplayer]->animation.frame = players[iplayer]->animation.frame % cancel_ctx.animation_length;
@@ -666,7 +688,16 @@ enum BattleFrameResult battle_state_update(struct BattleContext *ctx, struct Bat
 		struct Animation const *animation = asset_library_get_animation(ctx->assets, players[iplayer]->animation.animation_id);
 		// Evaluate animation and apply root motion
 		if (animation != NULL) {
-			anim_evaluate_animation(anim_skeleton, animation, &nonplayers[iplayer]->pose, players[iplayer]->animation.frame);
+			struct AnimationComponent *anim_component = &players[iplayer]->animation;
+			float blend_weight = 1.0f;
+			Animation const *old_animation = NULL;
+			if (anim_component->blend_remaining > 0) {
+				anim_component->blend_remaining -= 1;
+				float progress = 1.0f - (float)anim_component->blend_remaining / (float)anim_component->blend_duration;
+				blend_weight = progress * progress;
+				old_animation = asset_library_get_animation(ctx->assets, anim_component->previous_animation_id);
+			}
+			anim_evaluate_animation_blend(anim_skeleton, old_animation, anim_component->previous_frame, animation, players[iplayer]->animation.frame, &nonplayers[iplayer]->pose, blend_weight);
 			// update render skeleton
 			anim_pose_compute_global_transforms(anim_skeleton, &nonplayers[iplayer]->pose);
 			// apply root motion

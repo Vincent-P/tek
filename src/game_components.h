@@ -24,6 +24,12 @@ struct AnimationComponent
 {
 	uint32_t frame;
 	AssetId animation_id;
+
+	// crossfade from the previous animation (frozen at previous_frame)
+	AssetId previous_animation_id;
+	uint32_t previous_frame;
+	uint8_t blend_remaining;
+	uint8_t blend_duration;
 };
 
 struct SkeletonComponent
