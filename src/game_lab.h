@@ -3,6 +3,9 @@
 
 #define REPLAY_LENGTH_IN_FRAMES (60*60*60) // 1 hour
 
+struct Game;
+struct GameUpdateContext;
+
 enum LabState
 {
 	LAB_STATE_PLAY,

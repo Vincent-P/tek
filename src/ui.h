@@ -2,11 +2,9 @@
 #include <stdint.h>
 #include <stdbool.h>
 
+
 struct Drawer2D;
-
-void ui_new_frame();
-void ui_button(const char *label, bool *clicked);
-const char* ui_string(const char* string, uint32_t length);
+#define UI_ENABLE_IMGUI 0
 
 
 struct UiInputs
@@ -118,12 +116,17 @@ struct UiHierarchy
 };
 
 
+void ui_new_frame();
+const char* ui_string(const char* string, uint32_t length);
+
 uint64_t ui_key_null(void);
 uint64_t ui_key_from_int(uint64_t n);
 uint64_t ui_key_combine(uint64_t a, uint64_t b);
 
 void ui_layout_end_frame(UiHierarchy *h, UiWidgetId root, struct Drawer2D *drawer);
+#if UI_ENABLE_IMGUI
 void ui_imgui(UiHierarchy *h, UiWidgetId root);
+#endif
 
 // set widget
 UiWidgetId ui_widget_make(UiHierarchy *h, UiWidgetFlags flags, const char *string);

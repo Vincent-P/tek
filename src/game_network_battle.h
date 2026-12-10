@@ -4,6 +4,8 @@
 
 
 typedef uint64_t SteamAPICall_t;
+struct Game;
+struct GameUpdateContext;
 
 
 enum NetworkBattleState

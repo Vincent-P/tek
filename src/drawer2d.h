@@ -4,6 +4,8 @@
 #define DRAWER_2D_VERTEX_CAPACITY (8 * 1024)
 #define DRAWER_2D_INDEX_CAPACITY (32 * 1024)
 
+struct Renderer;
+
 struct Vertex2D
 {
 	float x;

@@ -228,6 +228,7 @@ void ui_layout_end_frame(UiHierarchy *h, UiWidgetId root, struct Drawer2D *drawe
 	h->hot_key = 0;
 }
 
+#if UI_ENABLE_IMGUI
 void _ui_imgui_rec(UiHierarchy *h, UiWidgetId root)
 {
 	UiWidget *current = &h->widgets[root];
@@ -274,6 +275,7 @@ void ui_imgui(UiHierarchy *h, UiWidgetId root)
 	}
 	ImGui_End();
 }
+#endif
 
 // construct a widget, looking up from the cache if
 // possible, and pushing it as a new child of the
