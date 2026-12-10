@@ -655,11 +655,11 @@
 		    "damage": 10,
 		    "reaction": {
 			"crouch_move": "low hit",
-			"crouch_stun": 29, // 30 frames of recovery (-1 on hit)
+			"crouch_stun": -1,
 			"crouch_counter_hit_move": "low hit",
-			"crouch_counter_hit_stun": 29, // 30 frames of recovery (-1 on hit)
+			"crouch_counter_hit_stun": -1,
 			"crouch_block_move": "crouch blockstun",
-			"crouch_block_stun": 19, // 30 frames of recovery (-11 on block)
+			"crouch_block_stun": -11,
 		    },
 		},
 	    ],
@@ -917,6 +917,7 @@
 	    ],
 	    "properties": {
 		"allow_crouching": 1,
+		"allow_blocking": 2, // 1 standing, 2 crouch, 3 both
 	    },
 	},
 	{

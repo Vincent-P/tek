@@ -117,11 +117,11 @@ SDL_AppResult SDL_AppInit(void **appstate, int argc, char **argv)
 
 	LppDefaultAgent lppAgent = LppCreateDefaultAgent(NULL, L"LivePP");
 	if (!LppIsValidDefaultAgent(&lppAgent)) {
-		return 1;
+		fprintf(stderr, "cannot initialize livepp\n");
+	} else {
+		wchar_t const* module = LppGetCurrentModulePath();
+		lppAgent.EnableModules(&module, 1, LPP_MODULES_OPTION_ALL_IMPORT_MODULES, NULL, NULL);
 	}
-
-	wchar_t const* module = LppGetCurrentModulePath();
-	lppAgent.EnableModules(&module, 1, LPP_MODULES_OPTION_ALL_IMPORT_MODULES, NULL, NULL);
 
 	// options
 	int i_starting_state_opt = argc;

@@ -486,7 +486,7 @@ static void tek_create_hit_reactions_moves(struct tek_Character *c)
 
 void tek_read_character_json()
 {
-	const char* source_path = "assets/michel.character.json";
+	const char* source_path = "michel.character.json";
 
 	struct tek_Character character = {0};
 	character.max_health = 100;

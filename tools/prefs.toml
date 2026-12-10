@@ -6,5 +6,5 @@ HideWindowOnMinimize = true
 LogFSActivity = 'Normal'
 NumCookingThreads = 0
 StartMinimized = false
-StartPaused = false
+StartPaused = true
 UIScale = 1.0
